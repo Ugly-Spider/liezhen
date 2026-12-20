@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#091427">
+<meta name="description" content="指挥轻骑穿阵、长枪迎敌、弓手齐射。在 21 场回合制战役里，找出攻破敌阵的那条路线。">
+<meta property="og:title" content="列阵 · 3D 战棋">
+<meta property="og:description" content="拖动方阵，鸣鼓进军。打开网页，挑战 21 场战役。">
+<meta property="og:image" content="https://ugly-spider.github.io/liezhen/cover.webp">
+<meta property="og:url" content="https://ugly-spider.github.io/liezhen/">
+<link rel="icon" href="helm.png">
+<link rel="apple-touch-icon" href="helm.png">
+<title>列阵 · 3D 战棋</title>
+<style>
+*{box-sizing:border-box}
+html,body{width:100%;height:100%;margin:0;overflow:hidden;overscroll-behavior:none;background:#091427;color:#fff4db}
+body{font-family:system-ui,"Microsoft YaHei",sans-serif;display:flex;justify-content:center;align-items:center;position:relative;isolation:isolate;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);-webkit-tap-highlight-color:transparent}
+body::before{content:"";position:absolute;z-index:-1;inset:-5%;background:linear-gradient(#040e21b0,#0a1528e3),url(cover.webp) center 55%/cover;filter:blur(14px)}
+main{height:100%;width:min(100%,58vh);width:min(100%,58dvh);position:relative;box-shadow:0 0 0 1px #ffffff1a,0 10px 65px #0009}
+canvas,#opening{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;outline:0}
+canvas{background:#091427;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#opening{background:linear-gradient(180deg,transparent 60%,#030d20c9 87%,#040d20),url(cover.webp) center center/cover;text-align:center}
+#opening[hidden],aside{display:none}
+#logo{width:64%;max-height:24%;object-fit:contain;margin-top:12%}
+#status{position:absolute;bottom:8%;width:80%;left:10%;line-height:1.65;font-size:14px;letter-spacing:.10em}
+.track{height:5px;background:#ffffff24;overflow:hidden;border-radius:3px;margin:14px 6%}
+#fill{width:100%;background:linear-gradient(to right,#d49344,#ffe3a6);height:100%;transform-origin:left;transform:scaleX(0);transition:transform .2s}
+button{border:1px solid #dac8a364;border-radius:8px;padding:10px 18px;color:inherit;background:#16243b;font:inherit;cursor:pointer}
+button:hover{background:#263b59}
+@media(min-width:840px) and (min-aspect-ratio:11/10) and (min-height:540px){
+ aside{display:flex;position:absolute;align-items:center;flex-direction:column;bottom:4.5%;right:clamp(22px,4vw,100px);font-size:13px;gap:10px;letter-spacing:.1em;color:#ece7db}
+ aside img{width:116px;border-radius:8px;box-shadow:0 6px 20px #0003;image-rendering:pixelated}
+ aside button{width:116px}
+}
+</style>
+</head>
+<body>
+<main>
+<canvas id="game" width="450" height="900" tabindex="0" aria-label="列阵，拖动蓝军方阵下令"></canvas>
+<section id="opening">
+<img id="logo" src="title.webp" alt="列阵">
+<div id="status" role="status">
+<span id="message">正在集结部队…</span>
+<div class="track"><div id="fill"></div></div>
+<button id="retry" hidden>重新加载</button>
+<noscript>请启用 JavaScript 后重新打开游戏。</noscript>
+</div>
+</section>
+</main>
+<aside><img src="phone.png" alt="列阵游戏二维码"><span>手机扫码玩</span><button id="share">复制链接</button></aside>
+<script>
+'use strict';
+const el=id=>document.getElementById(id);
+const files={"loader":"Build/d7a3ee7acf70.loader.js","dataUrl":"Build/cb132fd74412.data.unityweb","frameworkUrl":"Build/6c0c114de9cc.framework.js.unityweb","codeUrl":"Build/55c484e3e2f0.wasm.unityweb"};
+const canvas=el('game');
+const share=el('share');
+share.onclick=async()=>{
+  try{await navigator.clipboard.writeText('https://ugly-spider.github.io/liezhen/');share.textContent='已复制';setTimeout(()=>share.textContent='复制链接',2000)}
+  catch(e){prompt('复制游戏链接','https://ugly-spider.github.io/liezhen/')}
+};
+el('retry').onclick=()=>location.reload();
+canvas.addEventListener('contextmenu',e=>e.preventDefault());
+function failure(message,err){
+  if(err) console.error(err);
+  el('opening').hidden=false;
+  el('message').textContent=message;
+  el('fill').parentElement.hidden=true;
+  el('retry').hidden=false;
+}
+function progress(value){
+  el('message').textContent=value>=.9?'正在展开战场…':'正在集结部队  '+Math.floor(value*100)+'%';
+  el('fill').style.transform='scaleX('+value+')';
+}
+async function boot(){
+  if(!window.WebAssembly || !window.WebGL2RenderingContext)
+    return failure('浏览器需要支持 WebGL 2 和 WebAssembly。请在新版浏览器中打开。');
+  try{
+    await new Promise((resolve,reject)=>{
+      const script=document.createElement('script');
+      script.src=files.loader;
+      script.onload=resolve;
+      script.onerror=()=>reject(Error('Cannot load player'));
+      document.head.appendChild(script);
+    });
+    await createUnityInstance(canvas,{
+      dataUrl:files.dataUrl,frameworkUrl:files.frameworkUrl,codeUrl:files.codeUrl,
+      companyName:'Liezhen Studio',productName:'列阵 3D',productVersion:'1.4.12',
+      devicePixelRatio:Math.min(window.devicePixelRatio||1,2,1000/canvas.clientWidth),
+      showBanner:(msg,type)=>{if(type==='error')failure('游戏加载失败，请刷新或换用支持 WebGL 2 的浏览器。',msg);else console.warn(msg)}
+    },progress);
+    if(el('retry').hidden){el('opening').hidden=true;canvas.focus({preventScroll:true})}
+  }catch(e){failure('游戏加载失败，请检查网络或换用支持 WebGL 2 的浏览器。',e)}
+}
+boot();
+</script>
+</body>
+</html>
