@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#091427">
-<meta name="description" content="指挥轻骑穿阵、长枪迎敌、弓手齐射。在 21 场回合制战役里，找出攻破敌阵的那条路线。">
+<meta name="description" content="指挥轻骑穿阵、长枪迎敌、弓手齐射。在 50 场回合制战役里，找出攻破敌阵的那条路线。">
 <meta property="og:title" content="列阵 · 3D 战棋">
-<meta property="og:description" content="拖动方阵，鸣鼓进军。打开网页，挑战 21 场战役。">
+<meta property="og:description" content="拖动方阵，鸣鼓进军。打开网页，挑战 50 场战役。">
 <meta property="og:image" content="https://ugly-spider.github.io/liezhen/cover.webp">
 <meta property="og:url" content="https://ugly-spider.github.io/liezhen/">
 <link rel="icon" href="helm.png">
@@ -55,7 +55,7 @@ button:hover{background:#263b59}
 <script>
 'use strict';
 const el=id=>document.getElementById(id);
-const files={"loader":"Build/d7a3ee7acf70.loader.js","dataUrl":"Build/999b00d4e236.data.unityweb","frameworkUrl":"Build/b22a0a833356.framework.js.unityweb","codeUrl":"Build/4beb57cfc91e.wasm.unityweb"};
+const files={"loader":"Build/d7a3ee7acf70.loader.js","dataUrl":"Build/706da3a7dd0d.data.unityweb","frameworkUrl":"Build/da4c031a7b74.framework.js.unityweb","codeUrl":"Build/f2cebe6c0838.wasm.unityweb"};
 const canvas=el('game');
 const share=el('share');
 share.onclick=async()=>{
@@ -88,7 +88,7 @@ async function boot(){
     });
     await createUnityInstance(canvas,{
       dataUrl:files.dataUrl,frameworkUrl:files.frameworkUrl,codeUrl:files.codeUrl,
-      companyName:'Liezhen Studio',productName:'列阵 3D',productVersion:'1.5.1',
+      companyName:'Liezhen Studio',productName:'列阵 3D',productVersion:'1.6.0',
       devicePixelRatio:Math.min(window.devicePixelRatio||1,2,Math.max(1000/canvas.clientWidth,1320/canvas.clientHeight)),
       showBanner:(msg,type)=>{if(type==='error')failure('游戏加载失败，请刷新或换用支持 WebGL 2 的浏览器。',msg);else console.warn(msg)}
     },progress);
