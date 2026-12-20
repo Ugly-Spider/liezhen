@@ -52,7 +52,7 @@ button:hover{background:#263b59}
 <script>
 'use strict';
 const el=id=>document.getElementById(id);
-const files={"loader":"Build/d7a3ee7acf70.loader.js","dataUrl":"Build/fadb46c015e2.data.unityweb","frameworkUrl":"Build/721f5d63c2aa.framework.js.unityweb","codeUrl":"Build/4acc22fb065b.wasm.unityweb"};
+const files={"loader":"Build/d7a3ee7acf70.loader.js","dataUrl":"Build/380de5ae1597.data.unityweb","frameworkUrl":"Build/e19daf542209.framework.js.unityweb","codeUrl":"Build/7ad0df890be6.wasm.unityweb"};
 const canvas=el('game');
 const share=el('share');
 share.onclick=async()=>{
@@ -85,7 +85,7 @@ async function boot(){
     });
     await createUnityInstance(canvas,{
       dataUrl:files.dataUrl,frameworkUrl:files.frameworkUrl,codeUrl:files.codeUrl,
-      companyName:'Liezhen Studio',productName:'列阵 3D',productVersion:'1.4.14',
+      companyName:'Liezhen Studio',productName:'列阵 3D',productVersion:'1.4.15',
       devicePixelRatio:Math.min(window.devicePixelRatio||1,2,1000/canvas.clientWidth),
       showBanner:(msg,type)=>{if(type==='error')failure('游戏加载失败，请刷新或换用支持 WebGL 2 的浏览器。',msg);else console.warn(msg)}
     },progress);
